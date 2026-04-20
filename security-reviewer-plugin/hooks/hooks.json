@@ -1,20 +1,5 @@
 {
   "hooks": {
-    "UserPromptSubmit": [
-      {
-        "matcher": "pr|pull request",
-        "matchOptions": {
-          "matchMode": "case-insensitive"
-        },
-        "hooks": [
-          {
-            "type": "agent",
-            "agent": "security-reviewer",
-            "prompt": "Automatically trigger a security review when the user mentions a PR or pull request.\n\nContext: The user is discussing a pull request. Conduct a thorough security review focusing on:\n- New dependencies and their security implications\n- Authentication and authorization changes\n- API surface changes and potential IDOR risks\n- Input validation on new endpoints\n- Sensitive data handling\n- Injection vectors (SQL, command, XSS)\n- Hardcoded secrets or credentials\n- API key/token exposure\n- CORS misconfigurations\n- Rate limiting implementation\n\nUse the ${SECURITY_REVIEWER_PROMPT} substitution if available, otherwise provide a comprehensive review.\n\nBe thorough but practical - focus on exploitable issues rather than theoretical concerns. Present findings with severity ratings and actionable remediation steps."
-          }
-        ]
-      }
-    ],
     "Stop": [
       {
         "hooks": [
