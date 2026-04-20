@@ -26,11 +26,14 @@ jobs:
         run: |
           npm install -g @anthropic-ai/claude-code
 
-      # (Optional but recommended) Debug plugin loading
-      - name: Debug Claude Plugins
+      # Install Claude Security Plugin
+      - name: Install Claude Security Plugin
         run: |
-          echo "Checking Claude plugins..."
-          claude plugins list || true
+          claude plugin marketplace add dinudsi/claude-security-marketplace
+          claude plugin install security-reviewer@claude-security-marketplace
+
+          echo "Installed plugins:"
+          claude plugins list
 
       # Run security audit
       - name: Run Security Audit
