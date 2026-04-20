@@ -1,0 +1,14 @@
+{
+  "enabledPlugins": {
+    "security-reviewer@claude-security-marketplace": true
+  },
+  "extraKnownMarketplaces": {
+    "claude-security-marketplace": {
+      "source": {
+        "source": "github",
+        "repo": "https://github.com/dinudsi/claude-security-marketplace"
+      },
+      "ref": "main"
+    }
+  }
+}
