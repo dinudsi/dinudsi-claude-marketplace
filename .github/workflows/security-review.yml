@@ -26,7 +26,13 @@ jobs:
         run: |
           npm install -g @anthropic-ai/claude-code
 
-      # Install Claude Security Plugin
+      # Configure git to use token for private repo access
+      - name: Configure git credentials
+        run: |
+          git config --global url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "git@github.com:"
+          git config --global url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
+
+      # Install Claude Security Plugin (via HTTPS)
       - name: Install Claude Security Plugin
         run: |
           claude plugin marketplace add dinudsi/claude-security-marketplace
