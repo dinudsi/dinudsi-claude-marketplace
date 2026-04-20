@@ -25,17 +25,10 @@
       }
     ]
   },
-  "monitors": [
-    {
-      "name": "git-activity",
-      "command": "git log --oneline -5 --all 2>/dev/null || echo 'Not a git repo'",
-      "description": "Monitor recent git activity for potential security concerns"
-    }
-  ],
   "mcpServers": {
     "chrome-devtools": {
       "command": "npx",
-      "args": ["-y", "@anthropic-ai/mcp-chrome"],
+      "args": ["-y", "chrome-devtools-mcp@latest"],
       "env": {
         "CLAUDE_PLUGIN_ROOT": "${CLAUDE_PLUGIN_ROOT}"
       },
@@ -43,19 +36,14 @@
     },
     "sequential-thinking": {
       "command": "npx",
-      "args": ["-y", "@anthropic-ai/mcp-sequential-thinking"],
+       "args": [
+        "-y",
+        "@modelcontextprotocol/server-sequential-thinking"
+      ],
       "env": {
         "CLAUDE_PLUGIN_ROOT": "${CLAUDE_PLUGIN_ROOT}"
       },
       "description": "Enhanced sequential thinking for complex security analysis and vulnerability chains"
-    },
-    "fetch": {
-      "command": "npx",
-      "args": ["-y", "@anthropic-ai/mcp-fetch"],
-      "env": {
-        "ALLOWED_DOMAINS": "*"
-      },
-      "description": "HTTP requests for security testing, checking external APIs, and vulnerability scanning"
     },
     "security-tools": {
       "command": "npx",
