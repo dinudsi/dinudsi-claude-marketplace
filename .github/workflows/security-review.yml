@@ -24,13 +24,22 @@ jobs:
       # Install Claude CLI
       - name: Install Claude CLI
         run: |
-          npm install -g @anthropic-ai/claude-cli
+          npm install -g @anthropic-ai/claude-code
 
-      # (Optional but recommended) Debug plugin loading
-      - name: Debug Claude Plugins
+      # Configure git to use token for private repo access
+      - name: Configure git credentials
         run: |
-          echo "Checking Claude plugins..."
-          claude plugins list || true
+          git config --global url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "git@github.com:"
+          git config --global url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
+
+      # Install Claude Security Plugin (via HTTPS)
+      - name: Install Claude Security Plugin
+        run: |
+          claude plugin marketplace add dinudsi/claude-security-marketplace
+          claude plugin install security-reviewer@claude-security-marketplace
+
+          echo "Installed plugins:"
+          claude plugins list
 
       # Run security audit
       - name: Run Security Audit
