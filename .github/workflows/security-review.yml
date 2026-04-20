@@ -1,0 +1,45 @@
+name: Security Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main, develop]
+
+jobs:
+  security-review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Claude Code
+        uses: anthropic/claude-code-action@v1
+        with:
+          system-prompt: |
+            Run a comprehensive security review on the PR changes.
+            Focus on:
+            - New dependencies and known CVEs
+            - Authentication and authorization changes
+            - Input validation
+            - Hardcoded secrets
+            - Injection vulnerabilities
+            - API security (IDOR, rate limiting)
+            - Data protection
+
+      - name: Run security audit
+        run: |
+          claude --print /security-audit
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+      - name: Comment on PR
+        if: github.event_name == 'pull_request'
+        run: |
+          echo "## Security Review Complete" >> $GITHUB_STEP_SUMMARY
+          echo "The security review has been completed. Check Claude Code output above for details."

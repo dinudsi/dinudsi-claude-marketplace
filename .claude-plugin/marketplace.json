@@ -1,0 +1,26 @@
+{
+  "name": "claude-security-marketplace",
+  "owner": {
+    "name": "Dinudsi",
+    "email": "dpanchal.fullstack@gmail.com",
+    "url": "https://github.com/dinudsi/claude-security-marketplace"
+  },
+  "metadata": {
+    "description": "Security-focused plugins for code review, vulnerability assessment, and penetration testing",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "security-reviewer",
+      "source": "./security-reviewer-plugin",
+      "description": "Advanced security review plugin with automated PR screening and vulnerability assessment",
+      "version": "1.0.0",
+      "author": {
+        "name": "Dinudsi",
+        "email": "dpanchal.fullstack@gmail.com"
+      },
+      "keywords": ["security", "pentest", "vulnerability", "review", "pr-review"],
+      "category": "security"
+    }
+  ]
+}
