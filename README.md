@@ -43,7 +43,7 @@ Or from GitHub:
 ### Install the Plugin
 
 ```bash
-/plugin install security-reviewer@claude-security-marketplace"
+/plugin install security-reviewer@claude-security-marketplace
 ```
 
 ### For Team Projects

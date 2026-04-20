@@ -3,8 +3,6 @@ name: Security Review
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-  push:
-    branches: [main, develop]
 
 jobs:
   security-review:
@@ -12,34 +10,52 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Install Claude Code
-        uses: anthropic/claude-code-action@v1
+      # Setup Node (required for Claude CLI)
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          system-prompt: |
-            Run a comprehensive security review on the PR changes.
-            Focus on:
-            - New dependencies and known CVEs
-            - Authentication and authorization changes
-            - Input validation
-            - Hardcoded secrets
-            - Injection vulnerabilities
-            - API security (IDOR, rate limiting)
-            - Data protection
+          node-version: 20
 
-      - name: Run security audit
+      # Install Claude CLI
+      - name: Install Claude CLI
         run: |
-          claude --print /security-audit
+          npm install -g @anthropic-ai/claude-cli
+
+      # (Optional but recommended) Debug plugin loading
+      - name: Debug Claude Plugins
+        run: |
+          echo "Checking Claude plugins..."
+          claude plugins list || true
+
+      # Run security audit
+      - name: Run Security Audit
+        id: audit
+        run: |
+          OUTPUT=$(claude "/security-reviewer:security-audit" || echo "Plugin execution failed")
+
+          echo "$OUTPUT"
+
+          echo "audit_output<<EOF" >> $GITHUB_OUTPUT
+          echo "$OUTPUT" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
 
+      # Comment on PR
       - name: Comment on PR
-        if: github.event_name == 'pull_request'
-        run: |
-          echo "## Security Review Complete" >> $GITHUB_STEP_SUMMARY
-          echo "The security review has been completed. Check Claude Code output above for details."
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const output = `${{ steps.audit.outputs.audit_output }}`;
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `## 🔐 Security Review Report\n\n${output}`
+            });
