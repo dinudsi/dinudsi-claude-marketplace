@@ -35,6 +35,10 @@ The agent applies:
 - `check-cmd-injection.sh` - Command Injection/RCE vulnerability scanner
 - `check-crypto-config.sh` - Weak crypto and insecure configurations scanner
 - `check-docker.sh` - Docker and Docker Compose security scanner
+- `check-xss.sh` - Cross-Site Scripting (XSS) scanner
+- `check-path-traversal.sh` - Path/Directory Traversal scanner
+- `check-auth-bypass.sh` - Authentication Bypass & JWT flaws scanner
+- `check-deserialization.sh` - Unsafe Deserialization & XXE scanner
 
 ## Installation
 
@@ -133,6 +137,18 @@ bash security-reviewer-plugin/tools/check-crypto-config.sh
 
 # Scan Dockerfiles and Docker Compose configurations
 bash security-reviewer-plugin/tools/check-docker.sh
+
+# Scan for Cross-Site Scripting (XSS) vulnerabilities
+bash security-reviewer-plugin/tools/check-xss.sh
+
+# Scan for Path Traversal vulnerabilities
+bash security-reviewer-plugin/tools/check-path-traversal.sh
+
+# Scan for Authentication Bypass & JWT vulnerabilities
+bash security-reviewer-plugin/tools/check-auth-bypass.sh
+
+# Scan for Unsafe Deserialization & XXE vulnerabilities
+bash security-reviewer-plugin/tools/check-deserialization.sh
 ```
 
 ## Project Structure
@@ -162,7 +178,11 @@ claude-security-marketplace/
 │       ├── check-sqli.sh         # SQL Injection scanner
 │       ├── check-cmd-injection.sh # Command Injection scanner
 │       ├── check-crypto-config.sh # Weak crypto/config checker
-│       └── check-docker.sh        # Docker container security scanner
+│       ├── check-docker.sh        # Docker container security scanner
+│       ├── check-xss.sh           # Cross-Site Scripting (XSS) scanner
+│       ├── check-path-traversal.sh # Path Traversal scanner
+│       ├── check-auth-bypass.sh   # Auth Bypass & JWT flaws scanner
+│       └── check-deserialization.sh # Unsafe Deserialization/XXE scanner
 └── examples/
     └── vulnerable-code.js        # Example vulnerable code for testing
 ```
