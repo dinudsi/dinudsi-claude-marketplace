@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Secret scanner script
 # Scans code for hardcoded secrets, API keys, and credentials
 
@@ -8,67 +9,68 @@ echo "════════════════════════�
 # Define patterns to search (avoiding common false positives)
 PATTERNS=(
     # API Keys and Tokens
-    'api[_-]?key["\x27\s]*[=:]["\'\x27\s]*[a-zA-Z0-9]{20,}["\'\x27]'
-    'api[_-]?secret["\x27\s]*[=:]["\'\x27\s]*[a-zA-Z0-9]{20,}["\'\x27]'
-    'secret[_-]?key["\x27\s]*[=:]["\'\x27\s]*[a-zA-Z0-9]{20,}["\'\x27]'
-    'access[_-]?token["\x27\s]*[=:]["\'\x27\s]*[a-zA-Z0-9\-_\.]{20,}["\'\x27]'
-    'auth[_-]?token["\x27\s]*[=:]["\'\x27\s]*[a-zA-Z0-9\-_\.]{20,}["\'\x27]'
-    'bearer["\x27\s]+[A-Za-z0-9\-_\.]+\.[A-Za-z0-9\-_\.]+\.[A-Za-z0-9\-_\.]+'
-    'password["\x27\s]*[=:]["\'\x27\s]*[^"\x27{}$]'
-    'passwd["\x27\s]*[=:]["\'\x27\s]*[^"\x27{}$]'
-    'pwd["\x27\s]*[=:]["\'\x27\s]*[^"\x27{}$]'
+    "api[_-]?key[[:space:]\"']*[=:][[:space:]\"']*[a-zA-Z0-9_-]{16,}"
+    "api[_-]?secret[[:space:]\"']*[=:][[:space:]\"']*[a-zA-Z0-9_-]{16,}"
+    "secret[_-]?key[[:space:]\"']*[=:][[:space:]\"']*[a-zA-Z0-9_-]{16,}"
+    "jwt[_-]?secret[[:space:]\"']*[=:][[:space:]\"']*[a-zA-Z0-9_-]{8,}"
+    "access[_-]?token[[:space:]\"']*[=:][[:space:]\"']*[a-zA-Z0-9_.-]{16,}"
+    "auth[_-]?token[[:space:]\"']*[=:][[:space:]\"']*[a-zA-Z0-9_.-]{16,}"
+    "bearer[[:space:]\"']+[A-Za-z0-9_.-]+\.[A-Za-z0-9_.-]+\.[A-Za-z0-9_.-]+"
+    "password[[:space:]\"']*[=:][[:space:]\"']*[a-zA-Z0-9_-]{8,}"
+    "passwd[[:space:]\"']*[=:][[:space:]\"']*[a-zA-Z0-9_-]{8,}"
+    "pwd[[:space:]\"']*[=:][[:space:]\"']*[a-zA-Z0-9_-]{8,}"
 
     # AWS Keys
-    'AKIA[0-9A-Z]{16}'
-    'aws[_-]?access[_-]?key[_-]?id'
-    'aws[_-]?secret[_-]?access[_-]?key'
+    "AKIA[0-9A-Z]{16}"
+    "aws[_-]?access[_-]?key[_-]?id"
+    "aws[_-]?secret[_-]?access[_-]?key"
 
     # GitHub Tokens
-    'ghp_[A-Za-z0-9]{36}'
-    'github[_-]?token'
-    'gho_[A-Za-z0-9]{36}'
+    "ghp_[A-Za-z0-9]{36}"
+    "github[_-]?token"
+    "gho_[A-Za-z0-9]{36}"
 
     # Private Keys
-    '-----BEGIN[ ]OPENSSH PRIVATE KEY-----'
-    '-----BEGIN[ ]RSA PRIVATE KEY-----'
-    '-----BEGIN[ ]EC PRIVATE KEY-----'
-    '-----BEGIN[ ]DSA PRIVATE KEY-----'
+    "-----BEGIN[ ]OPENSSH PRIVATE KEY-----"
+    "-----BEGIN[ ]RSA PRIVATE KEY-----"
+    "-----BEGIN[ ]EC PRIVATE KEY-----"
+    "-----BEGIN[ ]DSA PRIVATE KEY-----"
 
     # Database Connection Strings
-    'mongodb://[^"\x27\s]+'
-    'mysql://[^"\x27\s]+'
-    'postgresql://[^"\x27\s]+'
-    'redis://[^"\x27\s]+'
+    "mongodb://[^\"[:space:]]+"
+    "mysql://[^\"[:space:]]+"
+    "postgresql://[^\"[:space:]]+"
+    "redis://[^\"[:space:]]+"
 
     # Slack/Discord Tokens
-    'xox[baprs]-[0-9]{10,13}-[0-9]{10,13}-[A-Za-z0-9]{24,}'
+    "xox[baprs]-[0-9]{10,13}-[0-9]{10,13}-[A-Za-z0-9]{24,}"
 
     # Stripe Keys
-    'sk_live_[0-9a-zA-Z]{24,}'
-    'pk_live_[0-9a-zA-Z]{24,}'
+    "sk_live_[0-9a-zA-Z]{24,}"
+    "pk_live_[0-9a-zA-Z]{24,}"
 
     # SendGrid
-    'SG\.[a-zA-Z0-9\-_]{22}\.[a-zA-Z0-9\-_]{43}'
+    "SG\\.[a-zA-Z0-9_-]{22}\\.[a-zA-Z0-9_-]{43}"
 
     # JWT tokens (decoded)
-    'eyJ[a-zA-Z0-9\-_]+\.eyJ[a-zA-Z0-9\-_]+\.[a-zA-Z0-9\-_]+'
+    "eyJ[a-zA-Z0-9_-]+\\.eyJ[a-zA-Z0-9_-]+\\.[a-zA-Z0-9_-]+"
 )
 
 # Files to exclude
 EXCLUDE_DIRS="node_modules|\.git|vendor|bower_components|jspm_packages"
-EXCLUDE_EXTENSIONS="\.(png|jpg|gif|svg|ico|woff|woff2|ttf|eot|mp3|mp4|zip|tar|gz)$"
 
 FOUND=0
 
 for pattern in "${PATTERNS[@]}"; do
-    RESULTS=$(grep -rEn --include="*.js" --include="*.ts" --include="*.py" --include="*.java" --include="*.go" --include="*.rb" --include="*.php" --include="*.cs" --include="*.json" --include="*.yaml" --include="*.yml" --include="*.sh" --include="*.env*" --include="*.config.*" --include="*.conf" --include="*.ini" . 2>/dev/null | grep -vE "$EXCLUDE_DIRS" | grep -iE "$pattern" || true)
+    RESULTS=$(grep -rEn --include="*.js" --include="*.ts" --include="*.py" --include="*.java" --include="*.go" --include="*.rb" --include="*.php" --include="*.cs" --include="*.json" --include="*.yaml" --include="*.yml" --include="*.sh" --include="*.env*" --include="*.config.*" --include="*.conf" --include="*.ini" . 2>/dev/null | grep -vE "$EXCLUDE_DIRS" | grep -iE -- "$pattern" || true)
 
     if [ -n "$RESULTS" ]; then
         FOUND=1
         echo ""
         echo "⚠️  Pattern matched:"
         echo "$RESULTS" | head -10
-        if echo "$RESULTS" | wc -l | grep -q '[2-9]$'; then
+        LINE_COUNT=$(echo "$RESULTS" | wc -l | tr -d ' ')
+        if [ "$LINE_COUNT" -gt 1 ]; then
             echo "   ... and more matches"
         fi
     fi

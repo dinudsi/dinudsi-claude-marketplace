@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # SSRF vulnerability pattern scanner
 # Looks for Server-Side Request Forging patterns in code
 
@@ -29,8 +30,8 @@ SSRF_PATTERNS=(
     'readfile\s*\(\s*http'
 
     # Template URL construction
-    'format\s*\(\s*["\'].*%s.*["\'].*url'
-    'f["\'].*http.*%s'
+    "format\\s*\\(\\s*[\"'].*%s.*[\"'].*url"
+    "f[\"'].*http.*%s"
 
     # Known SSRF sink functions
     ' urllib\.request'
@@ -39,7 +40,7 @@ SSRF_PATTERNS=(
     ' got\s*\('
     ' node-fetch'
     ' needle\s*\('
-    ' phpg requests'
+    ' PHP Guzzle'
     ' Requests::get'
     ' HttpClient'
     ' WebClient'
@@ -58,7 +59,7 @@ VULNERABLE_PATTERNS=(
     '\$\_REQUEST\["url"\]'
     'request\.args\.url'
     'request\.json\[."url"\]'
-    'params\.get\("url "\)'
+    'params\.get\("url"\)'
 )
 
 echo ""
@@ -67,11 +68,18 @@ echo ""
 
 FOUND=0
 
-# Check common file types
-EXTENSIONS="*.js *.ts *.py *.java *.go *.rb *.php *.cs *.kt *.swift"
+# Helper function to grep across common code file types
+grep_code() {
+    grep -rEn \
+        --include="*.js" --include="*.ts" --include="*.py" \
+        --include="*.java" --include="*.go" --include="*.rb" \
+        --include="*.php" --include="*.cs" --include="*.kt" \
+        --include="*.swift" \
+        "$@"
+}
 
 for pattern in "${SSRF_PATTERNS[@]}"; do
-    RESULTS=$(grep -rEn --include="$EXTENSIONS" . 2>/dev/null | grep -iE "$pattern" | grep -v node_modules | head -5)
+    RESULTS=$(grep_code . 2>/dev/null | grep -iE "$pattern" | grep -v node_modules | head -5 || true)
     if [ -n "$RESULTS" ]; then
         FOUND=1
         echo "⚠️  Pattern: $pattern"
@@ -85,7 +93,7 @@ echo "📋 Direct user input to URL sinks:"
 echo ""
 
 for pattern in "${VULNERABLE_PATTERNS[@]}"; do
-    RESULTS=$(grep -rEn --include="$EXTENSIONS" . 2>/dev/null | grep -iE "$pattern" | grep -v node_modules | head -3)
+    RESULTS=$(grep_code . 2>/dev/null | grep -iE "$pattern" | grep -v node_modules | head -3 || true)
     if [ -n "$RESULTS" ]; then
         FOUND=1
         echo "⚠️  Potentially vulnerable: $pattern"

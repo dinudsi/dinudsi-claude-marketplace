@@ -1,6 +1,6 @@
 # Claude Security Reviewer Marketplace
 
-A plugin marketplace featuring a powerful security review agent for automated PR screening and vulnerability assessment.
+A plugin marketplace featuring a powerful security review agent for development-time vulnerability assessment and code hardening.
 
 ## Features
 
@@ -19,13 +19,18 @@ The agent applies:
 - Supply chain security review
 
 ### Automated Triggers
-- **PR Detection**: Automatically triggers security review when you mention PR or pull request
-- **Secret Detection**: Scans code for hardcoded secrets, API keys, and credentials
+- **Secret Detection**: Automatically scans code for hardcoded secrets, API keys, and credentials on every file write/edit
 - **Session Summary**: Generates security-relevant activity summary at session end
 
 ### Skills & Commands
 - `/security-reviewer:security-audit` - Comprehensive security audit
 - `/security-reviewer:security-scan` - Quick scan on recent changes
+
+### Bundled Security Tools
+- `check-headers.sh` - HTTP security header analysis
+- `scan-secrets.sh` - Hardcoded secret detection
+- `check-deps.sh` - Dependency vulnerability checker (npm, pip, Go, Rust)
+- `check-ssrf.sh` - SSRF pattern scanner
 
 ## Installation
 
@@ -67,24 +72,26 @@ Add to `.claude/settings.json`:
 
 ## Usage
 
-### Automatic Security Review
+### Comprehensive Security Audit
 
-When working on a PR, simply mention it:
-> "Can you review this PR for security issues?"
-
-The agent will automatically:
-1. Identify changed files
-2. Analyze new dependencies
-3. Check for vulnerabilities
-4. Report findings with severity ratings
-
-### Manual Commands
+Run a full security audit of your codebase:
 
 ```bash
-# Comprehensive audit
 /security-reviewer:security-audit
+```
 
-# Quick scan
+The agent will:
+1. Identify the technology stack
+2. Analyze code for vulnerabilities
+3. Check for hardcoded secrets
+4. Analyze dependencies for known CVEs
+5. Report findings with severity ratings
+
+### Quick Scan
+
+Scan recently changed files for security issues:
+
+```bash
 /security-reviewer:security-scan
 ```
 
@@ -95,53 +102,58 @@ The agent will automatically:
 # Select security-reviewer
 ```
 
+### Using Bundled Tools
+
+Run tools directly via bash:
+
+```bash
+# Check HTTP security headers
+bash security-reviewer-plugin/tools/check-headers.sh https://example.com
+
+# Scan for hardcoded secrets
+bash security-reviewer-plugin/tools/scan-secrets.sh
+
+# Check dependencies for vulnerabilities
+bash security-reviewer-plugin/tools/check-deps.sh
+
+# Scan for SSRF patterns
+bash security-reviewer-plugin/tools/check-ssrf.sh
+```
+
 ## Project Structure
 
 ```
-claude-plugins-marketplace/
+claude-security-marketplace/
 ├── .claude-plugin/
 │   └── marketplace.json          # Marketplace catalog
 ├── security-reviewer-plugin/
 │   ├── .claude-plugin/
-│   │   └── plugin.json           # Plugin manifest
+│   │   └── plugin.json           # Plugin manifest (hooks, MCP servers)
 │   ├── agents/
-│   │   └── security-reviewer.md  # Pentester agent
+│   │   └── security-reviewer.md  # Security reviewer agent
 │   ├── skills/
 │   │   └── security-audit/
-│   │       └── SKILL.md          # Audit skill
+│   │       └── SKILL.md          # Comprehensive audit skill
 │   ├── commands/
 │   │   └── security-scan.md      # Quick scan command
-│   ├── hooks/
-│   │   └── hooks.json            # Hook configurations
-│   └── scripts/
-│       ├── check-pr-context.sh   # PR detection
-│       ├── detect-secrets.sh     # Secret scanning
-│       └── generate-summary.sh   # Session summary
+│   ├── scripts/
+│   │   ├── detect-secrets.sh     # Secret detection (PostToolUse hook)
+│   │   └── generate-security-summary.sh  # Session summary (Stop hook)
+│   └── tools/
+│       ├── check-headers.sh      # HTTP security header checker
+│       ├── scan-secrets.sh       # Hardcoded secret scanner
+│       ├── check-deps.sh         # Dependency vulnerability checker
+│       └── check-ssrf.sh         # SSRF pattern scanner
+└── examples/
+    └── vulnerable-code.js        # Example vulnerable code for testing
 ```
 
 ## Hook Events
 
 | Event | Trigger |
 |-------|---------|
-| `SessionStart` | Detects CI environment and PR context |
-| `UserPromptSubmit` | Triggers when user mentions PR/pull request |
-| `PostToolUse` | Scans Write/Edit operations for secrets |
-| `Stop` | Generates security summary |
-
-## CI/CD Integration
-
-See `.github/workflows/security-review.yml` for GitHub Actions integration.
-
-Set `ANTHROPIC_API_KEY` secret and the workflow will automatically:
-1. Run on PR open/sync
-2. Execute security audit
-3. Post results to PR
-
-### Update Version
-
-1. Bump version in `security-reviewer-plugin/.claude-plugin/plugin.json`
-2. Update `marketplace.json` if needed
-3. Tag and release
+| `PostToolUse` | Scans Write/Edit operations for hardcoded secrets |
+| `Stop` | Generates security summary of session activity |
 
 ## Security Findings Format
 
@@ -154,7 +166,7 @@ Set `ANTHROPIC_API_KEY` secret and the workflow will automatically:
 
 **Impact:** Real-world attack scenario
 
-**Recommendation:** Specific fix with code examples
+**Remediation:** Specific fix with code examples
 ```
 
 ## Severity Levels
@@ -177,11 +189,9 @@ Set `ANTHROPIC_API_KEY` secret and the workflow will automatically:
 
 ## License
 
-MIT License - See LICENSE file
+MIT License - See [LICENSE](LICENSE) file
 
 ## Resources
 
-- [Claude Code Plugins Documentation](https://code.claude.com/docs/en/plugins)
-- [Plugin Marketplace Guide](https://code.claude.com/docs/en/plugin-marketplaces)
 - [OWASP Top 10](https://owasp.org/Top10/)
 - [CWE Top 25](https://cwe.mitre.org/top25/)

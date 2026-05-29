@@ -13,7 +13,7 @@
     {
       "name": "security-reviewer",
       "source": "./security-reviewer-plugin",
-      "description": "Advanced security review plugin with automated PR screening and vulnerability assessment",
+      "description": "Advanced security review plugin with automated secret detection and vulnerability assessment for development-time security",
       "version": "1.0.0",
       "author": {
         "name": "Dinudsi",

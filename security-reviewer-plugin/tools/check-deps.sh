@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 # Dependency vulnerability checker
 # Checks package.json, requirements.txt, etc. for known vulnerabilities
 
@@ -32,9 +33,15 @@ check_pip() {
     if [ -f "requirements.txt" ]; then
         echo ""
         echo "🐍 Python Dependencies Found"
-
-        if command -v pip &> /dev/null; then
-            echo "   Run: pip-audit or safety check"
+        if command -v pip-audit &> /dev/null; then
+            echo "   Running pip-audit..."
+            pip-audit -r requirements.txt 2>/dev/null || echo "   pip-audit completed with findings"
+        elif command -v safety &> /dev/null; then
+            echo "   Running safety check..."
+            safety check -r requirements.txt 2>/dev/null || echo "   safety check completed with findings"
+        else
+            echo "   No Python audit tool found"
+            echo "   Install: pip install pip-audit"
         fi
     fi
 }
@@ -58,7 +65,13 @@ check_cargo() {
     if [ -f "Cargo.toml" ]; then
         echo ""
         echo "🦀 Rust Dependencies Found"
-        echo "   Run: cargo audit"
+        if command -v cargo-audit &> /dev/null; then
+            echo "   Running cargo audit..."
+            cargo audit 2>/dev/null || echo "   cargo audit completed with findings"
+        else
+            echo "   cargo-audit not installed"
+            echo "   Install: cargo install cargo-audit"
+        fi
     fi
 }
 
@@ -73,11 +86,11 @@ echo "════════════════════════�
 # Summary of dependency files
 echo ""
 echo "📋 Dependency Files in Project:"
-find . -maxdepth 2 \( -name "package.json" -o -name "requirements.txt" -o -name "go.mod" -o -name "Cargo.toml" -o -name "pom.xml" -o -name "build.gradle*" -o -name "Gemfile" \) 2>/dev/null | grep -v node_modules | sed 's|^\./||' | sed 's/^/   /'
+find . -maxdepth 2 \( -name "package.json" -o -name "requirements.txt" -o -name "go.mod" -o -name "Cargo.toml" -o -name "pom.xml" -o -name "build.gradle*" -o -name "Gemfile" \) 2>/dev/null | grep -v node_modules | sed 's|^\./||' | sed 's/^/   /' || true
 
 echo ""
 echo "Tip: For comprehensive scanning, use dedicated tools:"
-echo "   - npm: npm audit, snyk, synk"
+echo "   - npm: npm audit, Snyk"
 echo "   - Python: pip-audit, safety, pipenv"
 echo "   - Go: govulncheck"
 echo "   - Rust: cargo audit"

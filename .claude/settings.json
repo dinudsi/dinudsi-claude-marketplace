@@ -6,7 +6,7 @@
     "claude-security-marketplace": {
       "source": {
         "source": "github",
-        "repo": "https://github.com/dinudsi/claude-security-marketplace"
+        "repo": "dinudsi/claude-security-marketplace"
       },
       "ref": "main"
     }
