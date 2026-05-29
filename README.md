@@ -40,16 +40,15 @@ The agent applies:
 
 ### Add the Marketplace
 
-```bash
-/plugin marketplace add ./claude-security-marketplace
-```
+#### Step 1: Add the marketplace to your Claude instance
 
-Or from GitHub:
 ```bash
 /plugin marketplace add dinudsi/claude-security-marketplace
 ```
 
 ### Install the Plugin
+
+#### Step 2: Install the security reviewer plugin from the marketplace
 
 ```bash
 /plugin install security-reviewer@claude-security-marketplace
