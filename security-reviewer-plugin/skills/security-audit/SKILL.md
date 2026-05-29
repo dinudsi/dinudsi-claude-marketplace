@@ -100,10 +100,30 @@ Enhance your analysis by running these tools via Bash:
    bash ${CLAUDE_PLUGIN_ROOT}/tools/check-docker.sh
    ```
 
-9. **sequential-thinking** MCP server - For complex vulnerability chains:
-   - Chain multiple vulnerabilities together
-   - Model attack scenarios
-   - Analyze privilege escalation paths
+9. **check-xss.sh** - Cross-Site Scripting (XSS) static vulnerability scanner:
+   ```bash
+   bash ${CLAUDE_PLUGIN_ROOT}/tools/check-xss.sh
+   ```
+
+10. **check-path-traversal.sh** - Path/Directory Traversal vulnerability scanner:
+    ```bash
+    bash ${CLAUDE_PLUGIN_ROOT}/tools/check-path-traversal.sh
+    ```
+
+11. **check-auth-bypass.sh** - Authentication Bypass and raw JWT "none" algorithm scanner:
+    ```bash
+    bash ${CLAUDE_PLUGIN_ROOT}/tools/check-auth-bypass.sh
+    ```
+
+12. **check-deserialization.sh** - Unsafe deserialization and XML External Entity (XXE) scanner:
+    ```bash
+    bash ${CLAUDE_PLUGIN_ROOT}/tools/check-deserialization.sh
+    ```
+
+13. **sequential-thinking** MCP server - For complex vulnerability chains:
+    - Chain multiple vulnerabilities together
+    - Model attack scenarios
+    - Analyze privilege escalation paths
 
 ## Output Format
 
