@@ -65,22 +65,42 @@ Enhance your analysis by running these tools via Bash:
    bash ${CLAUDE_PLUGIN_ROOT}/tools/check-headers.sh <url>
    ```
 
-2. **scan-secrets.sh** - Hardcoded secret detection:
+2. **scan-secrets.sh** - Hardcoded secret detection (API keys, JWT, password/private keys):
    ```bash
    bash ${CLAUDE_PLUGIN_ROOT}/tools/scan-secrets.sh
    ```
 
-3. **check-deps.sh** - Dependency vulnerability check:
+3. **check-deps.sh** - Dependency vulnerability audits (NPM, Python pip, Go, Rust):
    ```bash
    bash ${CLAUDE_PLUGIN_ROOT}/tools/check-deps.sh
    ```
 
-4. **check-ssrf.sh** - SSRF pattern detection:
+4. **check-ssrf.sh** - Server-Side Request Forgery pattern detection:
    ```bash
    bash ${CLAUDE_PLUGIN_ROOT}/tools/check-ssrf.sh
    ```
 
-5. **sequential-thinking** MCP server - For complex vulnerability chains:
+5. **check-sqli.sh** - SQL Injection (SQLi) pattern detection across raw queries:
+   ```bash
+   bash ${CLAUDE_PLUGIN_ROOT}/tools/check-sqli.sh
+   ```
+
+6. **check-cmd-injection.sh** - Command Injection & Remote Code Execution (RCE) scanner:
+   ```bash
+   bash ${CLAUDE_PLUGIN_ROOT}/tools/check-cmd-injection.sh
+   ```
+
+7. **check-crypto-config.sh** - Weak cryptographic hash algorithms, open CORS settings, and information disclosures:
+   ```bash
+   bash ${CLAUDE_PLUGIN_ROOT}/tools/check-crypto-config.sh
+   ```
+
+8. **check-docker.sh** - Container security checks for Dockerfiles and Docker Compose manifests:
+   ```bash
+   bash ${CLAUDE_PLUGIN_ROOT}/tools/check-docker.sh
+   ```
+
+9. **sequential-thinking** MCP server - For complex vulnerability chains:
    - Chain multiple vulnerabilities together
    - Model attack scenarios
    - Analyze privilege escalation paths
