@@ -31,6 +31,10 @@ The agent applies:
 - `scan-secrets.sh` - Hardcoded secret detection
 - `check-deps.sh` - Dependency vulnerability checker (npm, pip, Go, Rust)
 - `check-ssrf.sh` - SSRF pattern scanner
+- `check-sqli.sh` - SQL Injection vulnerability scanner
+- `check-cmd-injection.sh` - Command Injection/RCE vulnerability scanner
+- `check-crypto-config.sh` - Weak crypto and insecure configurations scanner
+- `check-docker.sh` - Docker and Docker Compose security scanner
 
 ## Installation
 
@@ -118,6 +122,18 @@ bash security-reviewer-plugin/tools/check-deps.sh
 
 # Scan for SSRF patterns
 bash security-reviewer-plugin/tools/check-ssrf.sh
+
+# Scan for SQL Injection vulnerabilities
+bash security-reviewer-plugin/tools/check-sqli.sh
+
+# Scan for Command Injection/RCE vulnerabilities
+bash security-reviewer-plugin/tools/check-cmd-injection.sh
+
+# Scan for weak crypto, CORS, and info disclosures
+bash security-reviewer-plugin/tools/check-crypto-config.sh
+
+# Scan Dockerfiles and Docker Compose configurations
+bash security-reviewer-plugin/tools/check-docker.sh
 ```
 
 ## Project Structure
@@ -143,7 +159,11 @@ claude-security-marketplace/
 │       ├── check-headers.sh      # HTTP security header checker
 │       ├── scan-secrets.sh       # Hardcoded secret scanner
 │       ├── check-deps.sh         # Dependency vulnerability checker
-│       └── check-ssrf.sh         # SSRF pattern scanner
+│       ├── check-ssrf.sh         # SSRF pattern scanner
+│       ├── check-sqli.sh         # SQL Injection scanner
+│       ├── check-cmd-injection.sh # Command Injection scanner
+│       ├── check-crypto-config.sh # Weak crypto/config checker
+│       └── check-docker.sh        # Docker container security scanner
 └── examples/
     └── vulnerable-code.js        # Example vulnerable code for testing
 ```
