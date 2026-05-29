@@ -1,7 +1,7 @@
 {
   "name": "security-reviewer",
-  "version": "1.0.0",
-  "description": "Advanced security review plugin with automated PR screening, vulnerability assessment, and penetration testing expertise",
+  "version": "1.1.0",
+  "description": "Advanced security review plugin with automated secret detection, vulnerability assessment, and code hardening expertise for development-time security",
   "author": {
     "name": "Dinudsi",
     "email": "dpanchal.fullstack@gmail.com",
@@ -10,12 +10,21 @@
   "homepage": "https://github.com/dinudsi/claude-security-marketplace/security-reviewer",
   "repository": "https://github.com/dinudsi/claude-security-marketplace",
   "license": "MIT",
-  "keywords": ["security", "pentest", "vulnerability", "owasp", "pr-review", "audit"],
+  "keywords": ["security", "pentest", "vulnerability", "owasp", "audit", "secrets"],
   "agents": ["./agents/security-reviewer.md"],
   "hooks": {
     "PostToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/detect-secrets.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
         "hooks": [
           {
             "type": "command",
@@ -23,20 +32,22 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/generate-security-summary.sh"
+          }
+        ]
+      }
     ]
   },
   "mcpServers": {
-    "chrome-devtools": {
-      "command": "npx",
-      "args": ["-y", "chrome-devtools-mcp@latest"],
-      "env": {
-        "CLAUDE_PLUGIN_ROOT": "${CLAUDE_PLUGIN_ROOT}"
-      },
-      "description": "Chrome DevTools for browser security testing, DOM inspection, and runtime analysis"
-    },
     "sequential-thinking": {
       "command": "npx",
-       "args": [
+      "args": [
         "-y",
         "@modelcontextprotocol/server-sequential-thinking"
       ],
@@ -44,11 +55,6 @@
         "CLAUDE_PLUGIN_ROOT": "${CLAUDE_PLUGIN_ROOT}"
       },
       "description": "Enhanced sequential thinking for complex security analysis and vulnerability chains"
-    },
-    "security-tools": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-filesystem", "${CLAUDE_PLUGIN_ROOT}/tools"],
-      "description": "Access to custom security testing tools and scripts"
     }
   }
 }

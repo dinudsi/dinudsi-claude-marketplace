@@ -1,6 +1,6 @@
 ---
 name: security-audit
-description: Perform a comprehensive security audit of selected code or recent changes. Use when reviewing PRs, auditing new code, or analyzing security implications. Applies OWASP Top 10, CWE Top 25, and industry-standard security testing methodologies.
+description: Perform a comprehensive security audit of selected code or recent changes. Use when auditing code, analyzing security implications of changes, or when asked about security vulnerabilities. Applies OWASP Top 10, CWE Top 25, and industry-standard security testing methodologies.
 disable-model-invocation: false
 ---
 
@@ -56,31 +56,34 @@ Perform a comprehensive security audit of the selected code or recent changes. A
 - Are there known vulnerabilities?
 - Look for: supply chain attacks, outdated components with CVEs
 
-### MCP Tools (when available)
+### Bundled Security Tools
 
-When MCP tools are available, enhance your analysis with:
+Enhance your analysis by running these tools via Bash:
 
-1. **chrome_devtools** - For browser-based testing:
-   - Inspect DOM for XSS vulnerabilities
-   - Check for sensitive data in localStorage/sessionStorage
-   - Analyze browser security settings
-   - Test CORS headers interactively
+1. **check-headers.sh** - HTTP security header analysis:
+   ```bash
+   bash ${CLAUDE_PLUGIN_ROOT}/tools/check-headers.sh <url>
+   ```
 
-2. **fetch** - For external security testing:
-   - Test API endpoints for vulnerabilities
-   - Check external service configurations
-   - Verify security headers on external URLs
+2. **scan-secrets.sh** - Hardcoded secret detection:
+   ```bash
+   bash ${CLAUDE_PLUGIN_ROOT}/tools/scan-secrets.sh
+   ```
 
-3. **sequential-thinking** - For complex vulnerability chains:
+3. **check-deps.sh** - Dependency vulnerability check:
+   ```bash
+   bash ${CLAUDE_PLUGIN_ROOT}/tools/check-deps.sh
+   ```
+
+4. **check-ssrf.sh** - SSRF pattern detection:
+   ```bash
+   bash ${CLAUDE_PLUGIN_ROOT}/tools/check-ssrf.sh
+   ```
+
+5. **sequential-thinking** MCP server - For complex vulnerability chains:
    - Chain multiple vulnerabilities together
    - Model attack scenarios
    - Analyze privilege escalation paths
-
-4. **security-tools** - Run bundled scanners:
-   - ./check-headers.sh <url> - HTTP security header analysis
-   - ./scan-secrets.sh - Hardcoded secret detection
-   - ./check-deps.sh - Dependency vulnerability check
-   - ./check-ssrf.sh - SSRF pattern detection
 
 ## Output Format
 
@@ -93,9 +96,9 @@ Present findings in this structure:
 
 **Issue:** Clear description
 
-**Risk:** Impact and attack scenario
+**Impact:** Real-world impact and attack scenario
 
-**Recommendation:** Fix approach
+**Remediation:** Specific, actionable fix
 ```
 
 Sort findings by severity (CRITICAL > HIGH > MEDIUM > LOW > INFO).

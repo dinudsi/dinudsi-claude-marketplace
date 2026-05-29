@@ -2,7 +2,14 @@
 # detect-secrets.sh
 # Detects potential secrets in command output and files being written/edited
 
-set -e
+set -euo pipefail
+
+# Check for jq dependency
+if ! command -v jq &> /dev/null; then
+    echo "⚠️  jq is required for secret detection but not installed"
+    echo "   Install: brew install jq (macOS) or apt-get install jq (Linux)"
+    exit 0
+fi
 
 # Read input from stdin (Claude Code passes hook data as JSON)
 INPUT=$(cat)

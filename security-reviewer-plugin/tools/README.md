@@ -58,14 +58,24 @@ Detects:
 - File operations that accept URLs
 - Missing URL validation patterns
 
-## Usage via MCP
+## Usage
 
-These tools are accessible through the security-tools MCP server when the plugin is enabled. The MCP server uses the filesystem server to provide access to these scripts.
+Run these tools directly via Bash:
+
+```bash
+bash check-headers.sh https://your-site.com
+bash scan-secrets.sh
+bash check-deps.sh
+bash check-ssrf.sh
+```
+
+The security-reviewer agent can also invoke these tools automatically during audits.
 
 ## Adding New Tools
 
 Add new security testing tools by creating executable scripts in this directory. Each tool should:
-1. Be executable (`chmod +x`)
-2. Accept command-line arguments
-3. Output findings in a clear format
-4. Include remediation recommendations
+1. Use `set -euo pipefail` for strict error handling
+2. Check for required dependencies before running
+3. Accept command-line arguments where applicable
+4. Output findings in a clear format with severity levels
+5. Include remediation recommendations

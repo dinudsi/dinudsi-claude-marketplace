@@ -7,9 +7,15 @@ description: Run a quick security scan on recent changes. Use when requested for
 
 Run a rapid security assessment on recently modified files:
 
-1. First, identify recently changed files:
+1. First, identify recently changed files (handles repos with few commits):
    ```bash
-   git diff --name-only HEAD~5
+   COMMIT_COUNT=$(git rev-list --count HEAD 2>/dev/null || echo "0")
+   LOOKBACK=$(( COMMIT_COUNT < 5 ? COMMIT_COUNT : 5 ))
+   if [ "$LOOKBACK" -gt 0 ]; then
+     git diff --name-only HEAD~${LOOKBACK}
+   else
+     git ls-files
+   fi
    ```
 
 2. For each changed file, perform targeted analysis:
