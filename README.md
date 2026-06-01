@@ -1,4 +1,5 @@
-# Claude Security Reviewer Marketplace
+# Claude Security Reviewer Marketplace | [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/dinudsi)
+
 
 A plugin marketplace featuring a powerful security review agent for development-time vulnerability assessment and code hardening.
 
